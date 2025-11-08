@@ -1,0 +1,14 @@
+[project]
+name = "portion-estimator"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "python-dotenv>=1.2.1",
+    "vision-agents[cartesia,deepgram,elevenlabs,fish,gemini,getstream,openai,ultralytics]>=0.1.9",
+    "httpx>=0.28.1",
+    "ultralytics>=8.3.0",
+    "vision-agents-plugins-ultralytics>=0.1.11",
+    "opencv-python>=4.12.0.88",
+]
