@@ -11,11 +11,6 @@ logger = logging.getLogger(__name__)
 class FoodDetectionProcessor(AudioVideoProcessor, ImageProcessorMixin):
     """
     Detects food items in video frames using YOLO.
-
-    This processor uses ImageProcessorMixin, which means:
-    - The agent automatically extracts frames from video
-    - The agent calls process_image() for each frame
-    - We don't need to handle video tracks directly
     """
 
     def __init__(
@@ -51,7 +46,7 @@ class FoodDetectionProcessor(AudioVideoProcessor, ImageProcessorMixin):
         self.model = YOLO(model_path)
         self.conf_threshold = conf_threshold
 
-        # COCO food-related classes (expanded beyond just 46–55)
+        # COCO food-related classes
         self.food_classes = [
             40,  # wine glass
             41,  # cup

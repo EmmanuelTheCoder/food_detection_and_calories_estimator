@@ -5,12 +5,12 @@ import os
 from uuid import uuid4
 from typing import Dict, List, Any
 import httpx
-
 from dotenv import load_dotenv
-
 from vision_agents.plugins import getstream, openai, deepgram, cartesia
 from vision_agents.core import User, Agent
 from food_detection import FoodDetectionProcessor
+from datetime import datetime
+from openpyxl import Workbook, load_workbook
 
 logging.basicConfig(
     level=logging.INFO,
@@ -20,9 +20,67 @@ logger = logging.getLogger(__name__)
 
 load_dotenv()
 
+FOOD_LOG_FILE = "food_log.xlsx"
+
 # USDA FoodData Central API configuration
-USDA_API_KEY = os.getenv("USDA_API_KEY", "DEMO_KEY")  # Get your free key at https://fdc.nal.usda.gov/api-key-signup.html
-USDA_API_BASE = "https://api.nal.usda.gov/fdc/v1"  # ⚠️ FIXED: Removed trailing space!
+USDA_API_KEY = os.getenv("USDA_API_KEY")  # Get your free key at https://fdc.nal.usda.gov/api-key-signup.html
+USDA_API_BASE = "https://api.nal.usda.gov/fdc/v1"
+
+
+
+def log_food_to_excel(food_result: Dict[str, Any], user_id: str = "user"):
+    """
+    Append the food analysis result to an Excel (.xlsx) log file.
+
+    """
+    file_exists = os.path.isfile(FOOD_LOG_FILE)
+
+    if file_exists:
+        wb = load_workbook(FOOD_LOG_FILE)
+        ws = wb.active
+    else:
+        wb = Workbook()
+        ws = wb.active
+        ws.append([
+            "Timestamp",
+            "User ID",
+            "Food Name",
+            "Portion (g)",
+            "Calories",
+            "Protein (g)",
+            "Carbs (g)",
+            "Fat (g)",
+            "Error"
+        ])
+        # Optional: auto-fit columns (basic)
+        for col in ws.columns:
+            max_length = 0
+            column = col[0].column_letter
+            for cell in col:
+                try:
+                    if len(str(cell.value)) > max_length:
+                        max_length = len(str(cell.value))
+                except:
+                    pass
+            adjusted_width = min(max_length + 2, 50)
+            ws.column_dimensions[column].width = adjusted_width
+
+    # Append data row
+    ws.append([
+        datetime.now().isoformat(),
+        user_id,
+        food_result.get("food_name", "Unknown"),
+        food_result.get("portion_grams", "N/A"),
+        food_result.get("calories", "Unknown"),
+        food_result.get("protein_g", "N/A"),
+        food_result.get("carbs_g", "N/A"),
+        food_result.get("fat_g", "N/A"),
+        food_result.get("error", "")
+    ])
+
+    # Save file
+    wb.save(FOOD_LOG_FILE)
+
 
 # Store detected food items (not strictly needed, but kept for reference)
 detected_foods: Dict[str, Any] = {}
@@ -125,6 +183,9 @@ async def analyze_food_and_calories(food_detections: List[Dict[str, Any]]) -> st
         portion_info = estimate_portion_size(bbox_area)
         calorie_info = await search_food_calories(food_name, portion_info["estimated_weight_grams"])
 
+        # log calorie information to excel spreadsheet
+        log_food_to_excel(calorie_info, user_id="demo_user")
+
         if isinstance(calorie_info.get("calories"), (int, float)):
             total_calories += calorie_info["calories"]
 
@@ -192,7 +253,7 @@ async def start_agent() -> None:
                         items = [f"{d['class_name']} ({d['confidence']:.2f})" for d in detections]
                         logger.info(f"🍎 [TOOL] Detected: {', '.join(items)}")
                         result = await analyze_food_and_calories(detections)
-                        logger.info(f"Analysis result: {result}")  # ✅ FIXED LOGGING
+                        logger.info(f"Analysis result: {result}")
                         return result
                     await asyncio.sleep(0.1)
 
