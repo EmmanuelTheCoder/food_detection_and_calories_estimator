@@ -14,3 +14,7 @@ wheels/
 
 # YOLO models
 *.pt
+
+#Excel logging
+.xlsx
+food_log.xlsx

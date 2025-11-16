@@ -82,10 +82,6 @@ def log_food_to_excel(food_result: Dict[str, Any], user_id: str = "user"):
     wb.save(FOOD_LOG_FILE)
 
 
-# Store detected food items (not strictly needed, but kept for reference)
-detected_foods: Dict[str, Any] = {}
-
-
 async def search_food_calories(food_name: str, portion_grams: float = 100.0) -> Dict[str, Any]:
     """
     Search for food calorie information using USDA FoodData Central API.
@@ -249,6 +245,8 @@ async def start_agent() -> None:
             try:
                 for _ in range(15):  # 15 * 0.1s = 1.5s max wait
                     detections = food_processor.get_latest_detections()
+
+        
                     if detections:
                         items = [f"{d['class_name']} ({d['confidence']:.2f})" for d in detections]
                         logger.info(f"🍎 [TOOL] Detected: {', '.join(items)}")
@@ -257,7 +255,7 @@ async def start_agent() -> None:
                         return result
                     await asyncio.sleep(0.1)
 
-                logger.warning("🍎 [TOOL] No detections found after 1.5s wait")
+                logger.warning(" [TOOL] No detections found after 1.5s wait")
                 return "I'm still not seeing any food clearly. Please point your camera at some food and ensure it's well-lit!"
 
             except Exception as e:
@@ -301,7 +299,7 @@ async def start_agent() -> None:
 
         with session:
             logger.info("=" * 60)
-            logger.info("✅ Agent joined call successfully!")
+            logger.info(" Agent joined call successfully!")
             logger.info("   Food detection is now active")
             logger.info("   Point your camera at food and ask 'What food do you see?'")
             logger.info("=" * 60)
@@ -316,7 +314,7 @@ async def start_agent() -> None:
                     break
                 await asyncio.sleep(0.5)
             if not frames_seen:
-                logger.warning("⚠️ No video frames after 10s. Proceeding anyway.")
+                logger.warning("No video frames after 10s. Proceeding anyway.")
                     
 
             await agent.llm.simple_response(

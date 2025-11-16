@@ -48,24 +48,24 @@ class FoodDetectionProcessor(AudioVideoProcessor, ImageProcessorMixin):
 
         # COCO food-related classes
         self.food_classes = [
-            40,  # wine glass
-            41,  # cup
-            42,  # fork
-            43,  # knife
-            44,  # spoon
-            45,  # bowl
-            46,  # banana
-            47,  # apple
-            48,  # sandwich
-            49,  # orange
-            50,  # broccoli
-            51,  # carrot
-            52,  # hot dog
-            53,  # pizza
-            54,  # donut
-            55,  # cake
-            59,  # potted plant (sometimes used as garnish)
-            61,  # dining table
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50,
+            51,
+            52,
+            53,
+            54,
+            55,
+            59,
+            61,
         ]
 
         self.latest_detections: List[Dict[str, Any]] = []
@@ -73,7 +73,7 @@ class FoodDetectionProcessor(AudioVideoProcessor, ImageProcessorMixin):
         self.detection_timeout = detection_timeout
         self.frame_count = 0
 
-        logger.info("✅ Food detection model loaded successfully")
+        logger.info("Food detection model loaded successfully")
 
     async def process_image(
         self,
@@ -95,7 +95,7 @@ class FoodDetectionProcessor(AudioVideoProcessor, ImageProcessorMixin):
             return
 
         self.frame_count += 1
-        logger.debug(f"🖼️ Processing frame #{self.frame_count} from user {user_id} (size: {image.size})")
+        logger.debug(f"Processing frame #{self.frame_count} from user {user_id} (size: {image.size})")
 
         try:
             # Run YOLO detection
@@ -116,7 +116,7 @@ class FoodDetectionProcessor(AudioVideoProcessor, ImageProcessorMixin):
                 ]
                 logger.info(f"✅ Detected {len(detections)} items: {', '.join(detected_items)}")
             else:
-                logger.debug("⚠️ No food items detected in this frame")
+                logger.debug("No food items detected in this frame")
 
         except Exception as e:
             logger.error(f"Error processing frame: {e}", exc_info=True)
@@ -160,11 +160,11 @@ class FoodDetectionProcessor(AudioVideoProcessor, ImageProcessorMixin):
         """
         if time.time() - self.last_detection_time <= self.detection_timeout:
             return self.latest_detections.copy()
-        return []  # Return empty if detections are stale
+        return [] 
 
     def reset(self):
         """Reset detection state at the start of a new session."""
         self.latest_detections = []
         self.last_detection_time = 0
         self.frame_count = 0
-        logger.info("🧹 FoodDetectionProcessor state reset")
+        logger.info("FoodDetectionProcessor state reset")
